@@ -1,0 +1,323 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#080511"><title>Маленькая вселенная для тебя</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#241334 0%,#100b20 48%,#070611 100%);color:#fff8ff;font-family:system-ui,Arial}canvas{width:100%;height:100%;display:block;touch-action:none}.hud{position:fixed;inset:0;pointer-events:none;padding:18px;display:flex;flex-direction:column;justify-content:space-between}.top{display:flex;justify-content:space-between;align-items:center}.logo{font-size:11px;letter-spacing:.22em;color:#f4d9f5;text-shadow:0 0 16px #ef9bdc88}.count,.sound,.ctrl{background:linear-gradient(135deg,#392344cc,#171329dd);border:1px solid #f5d6f055;color:#fff7ff;border-radius:24px;padding:9px 13px;backdrop-filter:blur(12px);box-shadow:0 4px 24px #d88bd51a}.intro{position:absolute;top:12%;left:0;width:100%;text-align:center;padding:0 18px;text-shadow:0 0 32px #e9a4ff66}.eyebrow{font-size:10px;letter-spacing:.3em;color:#f1c9ee}h1{font:400 clamp(34px,7vw,64px) Georgia;margin:12px 0;background:linear-gradient(90deg,#fff9ff,#ffc9e9,#d9caff,#b8e7ff);color:transparent;background-clip:text}.sub{font-size:12px;color:#eadcf0}.bottom{align-self:center;text-align:center;font-size:11px;line-height:1.7;color:#d8cbea;text-shadow:0 2px 10px #000}.tools{position:absolute;right:16px;bottom:90px;display:grid;gap:8px;pointer-events:auto}.ctrl{width:42px;height:42px;font-size:20px;padding:0}.sound{font-size:10px}.modal{display:none;position:fixed;inset:0;z-index:3;background:#090512d9;backdrop-filter:blur(16px);place-items:center;padding:18px}.modal.show{display:grid}.card{position:relative;width:min(430px,100%);padding:30px 24px 24px;text-align:center;border:1px solid #f5d8f055;border-radius:28px;background:radial-gradient(ellipse at 50% 0%,#68416d 0%,#30203f 43%,#171329 100%);box-shadow:0 0 70px #e58bd633,inset 0 1px #ffffff18}.close{position:absolute;right:14px;top:9px;background:none;border:0;color:white;font-size:26px}.star{font-size:30px;color:#ffe8c8;text-shadow:0 0 12px #fff0c9,0 0 28px #ffb7df}.num{font-size:10px;letter-spacing:.25em;color:#cdb7ef;margin:10px 0 16px}.reason{font:clamp(20px,5vw,26px)/1.45 Georgia;margin:0 0 15px}.muted{font-size:11px;color:#cbbbdc}.btn{margin-top:18px;border:1px solid #ffc1e977;border-radius:25px;padding:12px 19px;color:white;background:linear-gradient(100deg,#a878dc,#e88bbd,#9a9be8);box-shadow:0 5px 24px #dc8acb44}.wishInput{width:100%;min-height:90px;resize:vertical;margin-top:12px;padding:13px;border-radius:16px;border:1px solid #f5d8f066;background:#160f25;color:#fff;font:14px/1.5 system-ui;outline:none}.wishInput::placeholder{color:#bdaacb}.savedWish{margin-top:14px;padding:13px;border-radius:16px;background:#ffffff0b;border:1px solid #f5d8f033;font:16px/1.5 Georgia;color:#ffe5f5}.final{display:none;position:fixed;inset:0;z-index:4;background:radial-gradient(#492064,#0b0716 70%);align-items:center;justify-content:center;text-align:center;padding:25px}.final.show{display:flex}.hintToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:5;max-width:calc(100% - 32px);padding:12px 18px;border:1px solid #f5d8f077;border-radius:22px;background:#21152deF;color:#fff3fb;font-size:13px;text-align:center;box-shadow:0 0 28px #e58bd655;opacity:0;pointer-events:none;transition:opacity .35s}.hintToast.show{opacity:1}.heart{font-size:72px;color:#ff8acb;text-shadow:0 0 30px #ff63c7;animation:pulse 1.5s infinite}@keyframes pulse{50%{transform:scale(1.12)}}
+
+.final{z-index:10;overflow:auto;opacity:0;transition:opacity .9s ease}
+.final.show{opacity:1}
+.finalCard{max-height:90vh;overflow:auto;width:min(470px,100%);padding:26px 23px 25px}
+.finalCard h1{font-size:clamp(34px,8vw,48px);margin:10px 0 12px}
+.finalProgress{font-size:12px;line-height:1.6;color:#e7cde9;margin:0 0 18px}
+.finalMessage{min-height:100px;display:flex;align-items:center;justify-content:center;padding:12px 4px}
+.finalLine{font:clamp(21px,5.5vw,27px)/1.55 Georgia,serif;color:#fff1fa;text-shadow:0 0 22px #f5a8dc55;animation:lineIn 1.15s ease both}
+@keyframes lineIn{from{opacity:0;transform:translateY(13px) scale(.98);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.finalCard .heart{font-size:68px;animation:pulse 1.8s ease-in-out infinite}
+.hintToast{line-height:1.5}
+@media(max-height:650px){.finalCard{padding:18px 18px}.finalCard .heart{font-size:48px}.finalMessage{min-height:76px}}
+
+</style></head><body><canvas id="c"></canvas><div id="welcome" style="position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:#0b0716df;backdrop-filter:blur(16px);pointer-events:auto;touch-action:manipulation"><div style="width:min(430px,100%);padding:30px 23px;text-align:center;border:1px solid #f5d8f077;border-radius:30px;background:radial-gradient(ellipse at 50% 0%,#67416e,#30203f 48%,#171329);box-shadow:0 0 70px #e58bd633"><div style="font-size:48px">✧</div><div style="font-size:10px;letter-spacing:.23em;color:#f1c9ee">ДЛЯ ТЕБЯ · С ТЕПЛОМ</div><h1>Маленькая вселенная</h1><p style="font-size:13px;line-height:1.7;color:#eadcf0">Я спрятал здесь 100 маленьких причин, почему ты так дорога мне. Каждая звезда хранит одну из них. Не спеши — пусть это будет наше маленькое путешествие.</p><button id="begin" type="button" onclick="const w=document.getElementById(\'welcome\');if(w){w.style.display=\'none\';w.style.pointerEvents=\'none\';}" style="border:1px solid #ffc1e977;border-radius:25px;padding:12px 19px;color:white;background:linear-gradient(100deg,#a878dc,#e88bbd,#9a9be8);position:relative;z-index:10000;pointer-events:auto;touch-action:manipulation;cursor:pointer">Открыть мою вселенную ✨</button><p style="font-size:11px;color:#d9c7e8">Просто нажимай на звёзды — никаких лишних кнопок.</p></div></div><div class="hud"><div class="top"><div class="logo">✦ НАША МАЛЕНЬКАЯ ВСЕЛЕННАЯ</div><div class="count" id="count">0 / 100 ✨</div></div><div class="bottom"><b>Перетаскивай</b> — вращай галактику · <b>двумя пальцами</b> — приближай · нажми на звезду</div><div class="tools"><button class="sound" id="journal">♡ Мои звёзды</button><button class="sound" id="missMe">✉ Когда скучаешь</button><button class="sound" id="wishOpen">☆ Звезда желаний</button><button class="ctrl" id="plus">+</button><button class="ctrl" id="minus">−</button><button class="sound" id="sound">♫ Звук: выкл.</button></div></div>
+<div class="modal" id="journalPanel"><div class="card" style="max-height:80vh;overflow:auto;text-align:left"><button class="close" id="journalClose">×</button><h2 style="font:26px Georgia">Твои найденные звёзды</h2><p class="muted" id="journalProgress"></p><div id="journalList"></div></div></div><div class="modal" id="modal"><div class="card"><button class="close" id="close">×</button><div class="star">✦</div><div class="num" id="num"></div><p class="reason" id="reason"></p><div class="muted">Одна маленькая звезда — одна большая нежность.</div></div></div>
+<div class="modal" id="missModal"><div class="card"><button class="close" id="missClose">×</button><div class="star">♡</div><div class="eyebrow">ЕСЛИ ТЫ СЕЙЧАС СКУЧАЕШЬ</div><h2 style="font:27px Georgia;margin:14px 0">Немного тепла для тебя</h2><p class="reason" style="font-size:20px">Если бы я сейчас был рядом, я бы просто крепко тебя обнял и не отпускал немного дольше обычного. А пока пусть эти слова напомнят тебе: даже когда мы не рядом, ты всё равно в моих мыслях. Улыбнись, моя хорошая. Ты мне очень дорога. ❤️</p><div class="muted">Это маленькое напоминание от меня — для тех минут, когда меня не хватает рядом.</div></div></div>
+<div class="modal" id="wishModal"><div class="card"><button class="close" id="wishClose">×</button><div class="star">✧</div><div class="eyebrow">ТВОЯ ОСОБЕННАЯ ЗВЕЗДА</div><h2 style="font:27px Georgia;margin:14px 0">Загадай желание</h2><p class="muted">Напиши желание для нас двоих или что-то, о чём мечтаешь. Оно останется здесь, в нашей маленькой вселенной.</p><textarea class="wishInput" id="wishText" maxlength="300" placeholder="Моё желание..."></textarea><button class="btn" id="saveWish">Сохранить желание ✨</button><div class="savedWish" id="savedWish" style="display:none"></div><p class="muted" style="margin-top:12px">Твоё желание сохранится на этом устройстве.</p></div></div>
+<div class="final" id="final">
+  <div class="card finalCard">
+    <div class="heart">♥</div>
+    <div class="eyebrow">ВСЕ 100 ЗВЁЗД НАЙДЕНЫ</div>
+    <h1>Ты — моё чудо</h1>
+    <div class="finalProgress" id="finalProgress">Для тебя у меня есть несколько очень важных слов…</div>
+    <div class="finalMessage" id="finalMessage" aria-live="polite"></div>
+    <button class="btn" id="nextLine" type="button" style="display:none">Дальше ❤️</button>
+    <button class="btn" id="return" type="button" style="display:none">Вернуться к галактике</button>
+  </div>
+</div>
+<div class="hintToast" id="hintToast">✨ Подсказка: попробуй найти одну из самых ярких звёзд — она ждёт тебя.</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const canvas=document.querySelector('#c'),renderer=new THREE.WebGLRenderer({canvas,antialias:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x0b0818);
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x100b20,.012);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,150);let radius=25,targetRadius=25,theta=.3,phi=1.2;
+const lookAtNow=new THREE.Vector3(0,0,0),lookAtTarget=new THREE.Vector3(0,0,0);
+function cam(){phi=Math.max(.35,Math.min(2.8,phi));targetRadius=Math.max(7,Math.min(48,targetRadius));camera.position.set(radius*Math.sin(phi)*Math.sin(theta),radius*Math.cos(phi),radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(lookAtNow)}cam();
+scene.add(new THREE.AmbientLight(0xe0bde8,1.8));let light=new THREE.PointLight(0xffa8d9,95,42);scene.add(light);
+const coreGroup=new THREE.Group();scene.add(coreGroup);
+const core=new THREE.Mesh(new THREE.SphereGeometry(.72,32,32),new THREE.MeshBasicMaterial({color:0xffd5ed}));coreGroup.add(core);
+const innerCore=new THREE.Mesh(new THREE.SphereGeometry(.43,24,24),new THREE.MeshBasicMaterial({color:0xffffff}));coreGroup.add(innerCore);
+const glow=new THREE.Mesh(new THREE.SphereGeometry(2.25,32,32),new THREE.MeshBasicMaterial({color:0xd78aff,transparent:true,opacity:.10}));coreGroup.add(glow);
+const halo=new THREE.Mesh(new THREE.SphereGeometry(3.1,28,28),new THREE.MeshBasicMaterial({color:0xff9bd1,transparent:true,opacity:.035,side:THREE.BackSide}));coreGroup.add(halo);
+const coreRings=[];
+for(let k=0;k<3;k++){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.35+k*.42,.025,8,96),new THREE.MeshBasicMaterial({color:[0xffb8df,0xc9b8ff,0xa9ddff][k],transparent:true,opacity:.78}));ring.rotation.set(.65+k*.47,.25+k*.68,.3+k*.52);coreGroup.add(ring);coreRings.push(ring)}
+const orbitDots=[];
+for(let k=0;k<9;k++){const dot=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),new THREE.MeshBasicMaterial({color:k%2?0xffd4ec:0xc9d9ff}));coreGroup.add(dot);orbitDots.push(dot)}
+
+const stars=[],group=new THREE.Group();scene.add(group);const geo=new THREE.SphereGeometry(.14,10,10);
+// Мягкое сияние каждой звезды
+const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=64;const gctx=glowCanvas.getContext('2d');const grad=gctx.createRadialGradient(32,32,1,32,32,31);grad.addColorStop(0,'rgba(255,245,255,1)');grad.addColorStop(.18,'rgba(255,205,239,.65)');grad.addColorStop(1,'rgba(190,150,255,0)');gctx.fillStyle=grad;gctx.fillRect(0,0,64,64);const glowTex=new THREE.CanvasTexture(glowCanvas);
+const reasons=["Мне нравится, как твоя улыбка незаметно меняет моё настроение.", "Твой смех — один из тех звуков, которые хочется запомнить.", "С тобой даже обычный вечер становится особенным.", "Мне нравится узнавать маленькие детали твоего мира.", "Ты умеешь делать тепло даже на расстоянии.", "Я ловлю себя на улыбке, когда вижу твоё сообщение.", "Мне дорого, что рядом с тобой можно быть настоящим.", "В твоих словах есть что-то, к чему хочется возвращаться.", "Мне нравится твоя нежность, даже в самых простых мелочах.", "Ты напоминаешь мне, что счастье часто живёт в маленьких моментах.", "Я люблю, когда ты делишься со мной тем, что у тебя на душе.", "Твоя улыбка способна украсить самый серый день.", "Мне интересно слушать даже истории, которые ты считаешь обычными.", "Мне нравится, как по-своему ты смотришь на этот мир.", "С тобой хочется не торопить время.", "Ты можешь сделать мой день лучше, сама того не замечая.", "Я ценю твою искренность и открытость.", "Мне хочется узнавать не только твои радости, но и твои мечты.", "Ты умеешь оставаться в мыслях даже после короткого разговора.", "Мне нравится, что у тебя есть свой неповторимый характер.", "Я хочу быть человеком, с которым тебе спокойно.", "Твои маленькие привычки кажутся мне по-своему милыми.", "Мне нравится, когда ты рассказываешь о том, что тебя вдохновляет.", "С тобой хочется делиться даже самыми незначительными новостями.", "Я ценю каждую минуту, когда мы по-настоящему рядом.", "Ты делаешь ожидание следующей встречи приятным.", "Мне нравится твоя способность замечать то, что другие пропускают.", "Я хочу чаще видеть ту счастливую улыбку, которая появляется у тебя сама.", "Ты не должна быть идеальной, чтобы быть для меня особенной.", "Мне дорого твоё доверие.", "Мне нравится, как ты можешь быть одновременно серьёзной и смешной.", "Я уважаю твои чувства, даже если не сразу понимаю их.", "Ты вдохновляешь меня становиться внимательнее и добрее.", "Мне хочется поддерживать тебя не только в лёгкие дни.", "Я люблю мысль о том, что впереди у нас ещё столько разговоров.", "Твой голос способен подарить ощущение уюта.", "Мне нравится, когда мы смеёмся над чем-то понятным только нам.", "Ты привносишь в мою жизнь особенное настроение.", "Я хочу запоминать наши маленькие общие истории.", "Мне нравится твоя непохожесть на всех остальных.", "Ты заслуживаешь заботы, которая чувствуется не только в словах.", "Мне приятно узнавать, что делает тебя счастливой.", "Я хочу, чтобы рядом со мной ты могла выдохнуть и расслабиться.", "Мне нравится, что с тобой можно мечтать о простых вещах.", "Ты умеешь быть важной, даже ничего специально не делая.", "Я замечаю в тебе красоту не только внешнюю, но и внутреннюю.", "Мне нравится твоя манера выражать мысли.", "Я хочу разделять с тобой и громкие радости, и тихие вечера.", "Ты стала человеком, о котором я думаю с особенной теплотой.", "Мне дорого каждое твоё «как ты?» — в нём чувствуется внимание.", "Я хочу беречь то хорошее, что появляется между нами.", "Мне нравится, как ты умеешь удивлять.", "Ты делаешь некоторые песни, места и моменты особенными для меня.", "Я ценю твоё терпение и старание.", "Мне хочется узнавать, о чём ты мечтаешь, даже если мечты пока маленькие.", "Твоя доброта проявляется в деталях, и я это замечаю.", "Мне нравится, когда ты просто рассказываешь, как прошёл твой день.", "Я хочу быть рядом не только тогда, когда всё легко.", "С тобой хочется создавать воспоминания, а не просто проводить время.", "Мне нравится, что у каждого нашего разговора может быть своё настроение.", "Ты умеешь оставлять после себя светлое чувство.", "Я ценю твою индивидуальность и не хочу сравнивать тебя ни с кем.", "Мне приятно думать о будущих прогулках и разговорах с тобой.", "Я хочу, чтобы ты знала: твои переживания для меня не мелочь.", "Мне нравится твоя смелость быть собой.", "Ты можешь сделать привычный день чуть более волшебным.", "Я рад, что могу узнавать тебя постепенно, без спешки.", "Мне нравится, когда ты делишься своими смешными мыслями.", "Я хочу замечать и ценить то, что для тебя важно.", "Твоя улыбка — маленькое чудо, которое не надоедает.", "Мне нравится ощущение, что мы можем становиться ближе через разговоры.", "Я уважаю твоё личное пространство и твой собственный ритм.", "Мне хочется дарить тебе не обещания, а настоящие поступки.", "Ты достойна слов, сказанных от сердца, а не просто красивых фраз.", "Мне нравится, как по-особенному звучит твоё имя в моих мыслях.", "Я хочу, чтобы наши воспоминания становились всё теплее.", "Мне приятно узнавать, что ты любишь и что тебя радует.", "Ты напоминаешь мне, что нежность может быть очень простой.", "Я ценю моменты, когда мы понимаем друг друга без лишних слов.", "Мне нравится твоя способность делать что-то по-своему.", "Я хочу быть внимательным к твоим маленьким радостям.", "Ты добавляешь в мои дни ожидание чего-то хорошего.", "Мне нравится, что у тебя есть мечты, планы и свой путь.", "Я хочу поддерживать тебя, не пытаясь переделать.", "Мне дорого, когда ты доверяешь мне свои мысли.", "С тобой хочется говорить честно и бережно.", "Я замечаю, сколько хорошего в тебе скрывается за обычными мелочами.", "Мне нравится представлять, как мы однажды будем вспоминать наши первые разговоры.", "Ты заслуживаешь чувствовать себя любимой и важной.", "Я хочу чаще быть причиной твоей улыбки.", "Мне нравится, что рядом с тобой хочется становиться лучше, а не казаться лучше.", "Я ценю не только счастливые моменты, но и возможность учиться понимать друг друга.", "Ты — не случайная звезда среди многих, ты целый отдельный мир.", "Мне хочется узнавать тебя снова и снова, даже когда кажется, что уже многое знаю.", "Я хочу, чтобы тебе было уютно рядом со мной.", "Мне нравится мысль о том, что впереди нас ждёт ещё много добрых историй.", "Ты важна мне не за что-то одно, а за множество маленьких вещей, из которых складываешься именно ты.", "Если бы мне снова пришлось искать одну звезду среди бесконечности, я бы всё равно искал тебя.", "Спасибо, что ты есть в моей жизни. Я очень дорожу тобой.", "И если однажды ты забудешь, насколько ты особенная, я с радостью напомню тебе об этом снова."];
+for(let i=0;i<100;i++){let arm=i%4,r=2+Math.pow(Math.random(),.7)*14,a=arm*Math.PI/2+r*.32+(Math.random()-.5)*.5,y=(Math.random()-.5)*(1+r*.1);let col=i%47===0?0xffe3b4:i%5===0?0xffaeda:i%3===0?0xb9d9ff:0xe0c4ff;let m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col}));m.position.set(Math.cos(a)*r,y,Math.sin(a)*r);m.userData.i=i;group.add(m);stars.push(m);let halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:col,transparent:true,opacity:.52,depthWrite:false,blending:THREE.AdditiveBlending}));halo.position.copy(m.position);halo.scale.set(.48,.48,.48);group.add(halo)}
+let dust=[];for(let i=0;i<3600;i++){let arm=i%4,r=1.5+Math.random()*15,a=arm*Math.PI/2+r*.32+(Math.random()-.5)*.5;dust.push(Math.cos(a)*r,(Math.random()-.5)*.4,Math.sin(a)*r)}
+const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(dust,3));group.add(new THREE.Points(dg,new THREE.PointsMaterial({color:0xd09be9,size:.055,transparent:true,opacity:.58})));
+const distant=[];for(let i=0;i<1200;i++)distant.push((Math.random()-.5)*100,(Math.random()-.5)*65,(Math.random()-.5)*100);let bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(distant,3));scene.add(new THREE.Points(bg,new THREE.PointsMaterial({color:0xf0d9ff,size:.055,transparent:true,opacity:.72})));
+// Особенная золотая звезда желаний — отдельная от ста причин.
+const wishStar=new THREE.Mesh(new THREE.OctahedronGeometry(.42,0),new THREE.MeshBasicMaterial({color:0xffd58b}));
+wishStar.position.set(0,1.15,3.9);scene.add(wishStar);
+const wishGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd58b,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending}));
+wishGlow.position.copy(wishStar.position);wishGlow.scale.set(2.2,2.2,2.2);scene.add(wishGlow);
+const opened=new Set(JSON.parse(localStorage.getItem('softGalaxyFound100')||'[]')),ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+let hintTimer=null,hintHideTimer=null,heartAnimation=null;
+function restartHintTimer(){
+  clearTimeout(hintTimer);
+  if(opened.size>=100 || finalStarted)return;
+  hintTimer=setTimeout(()=>{
+    showHint();
+    hintTimer=setTimeout(()=>{
+      showHint();
+      hintTimer=setTimeout(()=>{
+        showHint();
+        hintTimer=setTimeout(restartHintTimer,18000);
+      },18000);
+    },18000);
+  },30000);
+}
+
+const confessionLines=[
+  'Моя самая родная девочка…',
+  'Если ты дошла до этого момента, значит, нашла все сто звёздочек.',
+  'Но мне кажется, что даже целой галактики мало, чтобы рассказать, как много ты для меня значишь.',
+  'Мне так хочется беречь твою улыбку и делать всё, чтобы она появлялась чаще.',
+  'Хочется обнимать тебя чуть дольше, держать за руку и нежно целовать в лоб.',
+  'Хочется слушать твой голос, даже когда мы говорим совсем ни о чём.',
+  'И быть рядом не только в самые счастливые, но и в непростые моменты.',
+  'Ты не обязана быть идеальной, моя любимая. Для меня ты особенная именно такая, какая ты есть.',
+  'Спасибо тебе за твою нежность, за улыбку и за каждую минутку, которую мы разделяем.',
+  'Если вдруг тебе станет грустно, вспомни: где-то есть человек, которому очень дорого твоё счастье.',
+  'И среди всех звёзд этой бесконечной вселенной…',
+  'моей самой любимой звёздочкой всегда будешь ты.',
+  'Я очень-очень тебя люблю, моя родная. ❤️'
+];
+let confessionIndex=0;
+let confessionTimer=null;
+function showConfessionLine(){
+  const box=document.querySelector('#finalMessage');
+  const next=document.querySelector('#nextLine');
+  const progress=document.querySelector('#finalProgress');
+  if(confessionIndex>=confessionLines.length){
+    next.style.display='none';
+    document.querySelector('#return').style.display='inline-block';
+    progress.textContent='И это только малая часть того, что я чувствую к тебе. ❤️';
+    return;
+  }
+  box.innerHTML='';
+  const line=document.createElement('div');
+  line.className='finalLine';
+  line.textContent=confessionLines[confessionIndex];
+  box.appendChild(line);
+  progress.textContent=`С любовью, слово за словом · ${confessionIndex+1} из ${confessionLines.length}`;
+  confessionIndex++;
+  next.style.display=confessionIndex<confessionLines.length?'inline-block':'none';
+  if(confessionIndex===confessionLines.length){
+    clearTimeout(confessionTimer);
+    confessionTimer=setTimeout(showConfessionLine,4200);
+  }else{
+    clearTimeout(confessionTimer);
+    confessionTimer=setTimeout(showConfessionLine,3300);
+  }
+}
+function startFinal(){
+  if(finalStarted)return;
+  finalStarted=true;
+  clearTimeout(hintTimer);
+  clearTimeout(hintHideTimer);
+  resetHintGlow();
+  document.querySelector('#hintToast').classList.remove('show');
+  const points=stars.map((_,i)=>{
+    const t=(i/100)*Math.PI*2;
+    const x=16*Math.pow(Math.sin(t),3);
+    const y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+    return new THREE.Vector3(x*.48,y*.48,(Math.random()-.5)*.55);
+  });
+  const starts=stars.map(star=>star.position.clone());
+  const startTime=performance.now();
+  const duration=3600;
+  function moveToHeart(now){
+    const raw=Math.min(1,(now-startTime)/duration);
+    const ease=raw<.5?4*raw*raw*raw:1-Math.pow(-2*raw+2,3)/2;
+    stars.forEach((star,i)=>{
+      star.position.lerpVectors(starts[i],points[i],ease);
+      const halo=group.children[i*2+1];
+      if(halo)halo.position.copy(star.position);
+    });
+    if(raw<1){requestAnimationFrame(moveToHeart);return;}
+    group.rotation.set(0,0,0);
+    document.querySelector('#final').classList.add('show');
+    confessionIndex=0;
+    document.querySelector('#return').style.display='none';
+    document.querySelector('#nextLine').style.display='none';
+    showConfessionLine();
+  }
+  requestAnimationFrame(moveToHeart);
+}
+function openStar(i){
+  if(opened.has(i))return;
+  opened.add(i);
+  saveFound();
+  updateCount();
+  resetHintGlow();
+  clearTimeout(hintTimer);
+  document.querySelector('#hintToast').classList.remove('show');
+  document.querySelector('#num').textContent=`ЗВЕЗДА № ${String(i+1).padStart(2,'0')}`;
+  document.querySelector('#reason').textContent=reasons[i];
+  document.querySelector('#modal').classList.add('show');
+  if(opened.size<100)restartHintTimer();
+  else setTimeout(startFinal,900);
+}
+function closeModal(id){document.querySelector(id).classList.remove('show')}
+document.querySelector('#close').addEventListener('click',()=>closeModal('#modal'));
+document.querySelector('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal('#modal')});
+document.querySelector('#journal').addEventListener('click',()=>{
+  const list=document.querySelector('#journalList');
+  list.innerHTML='';
+  document.querySelector('#journalProgress').textContent=`Ты уже нашла ${opened.size} из 100 звёздочек.`;
+  [...opened].sort((a,b)=>a-b).forEach(i=>{
+    const item=document.createElement('p');
+    item.style.cssText='padding:10px 0;border-bottom:1px solid #ffffff18;font:15px/1.5 Georgia;color:#f8e8f5';
+    item.textContent=`✦ ${i+1}. ${reasons[i]}`;
+    list.appendChild(item);
+  });
+  if(!opened.size)list.textContent='Пока ни одна звёздочка не найдена. Начни своё маленькое путешествие ✨';
+  document.querySelector('#journalPanel').classList.add('show');
+});
+document.querySelector('#journalClose').addEventListener('click',()=>closeModal('#journalPanel'));
+document.querySelector('#journalPanel').addEventListener('click',e=>{if(e.target.id==='journalPanel')closeModal('#journalPanel')});
+document.querySelector('#missMe').addEventListener('click',()=>document.querySelector('#missModal').classList.add('show'));
+document.querySelector('#missClose').addEventListener('click',()=>closeModal('#missModal'));
+document.querySelector('#missModal').addEventListener('click',e=>{if(e.target.id==='missModal')closeModal('#missModal')});
+document.querySelector('#wishOpen').addEventListener('click',()=>{
+  let saved='';try{saved=localStorage.getItem('softGalaxyWish')||''}catch(e){}
+  document.querySelector('#wishText').value=saved;
+  const box=document.querySelector('#savedWish');
+  box.style.display=saved?'block':'none';
+  box.textContent=saved?`Твоё желание: ${saved}`:'';
+  document.querySelector('#wishModal').classList.add('show');
+});
+document.querySelector('#wishClose').addEventListener('click',()=>closeModal('#wishModal'));
+document.querySelector('#wishModal').addEventListener('click',e=>{if(e.target.id==='wishModal')closeModal('#wishModal')});
+document.querySelector('#saveWish').addEventListener('click',()=>{
+  const value=document.querySelector('#wishText').value.trim();
+  if(!value)return;
+  try{localStorage.setItem('softGalaxyWish',value)}catch(e){}
+  const box=document.querySelector('#savedWish');
+  box.textContent=`Твоё желание: ${value}`;
+  box.style.display='block';
+  document.querySelector('#saveWish').textContent='Сохранено с теплом 💗';
+});
+document.querySelector('#nextLine').addEventListener('click',()=>{
+  clearTimeout(confessionTimer);
+  showConfessionLine();
+});
+document.querySelector('#return').addEventListener('click',()=>{
+  document.querySelector('#final').classList.remove('show');
+  document.querySelector('#finalMessage').innerHTML='';
+  document.querySelector('#nextLine').style.display='none';
+  document.querySelector('#return').style.display='none';
+});
+document.querySelector('#plus').addEventListener('click',()=>{targetRadius=Math.max(7,targetRadius-3)});
+document.querySelector('#minus').addEventListener('click',()=>{targetRadius=Math.min(48,targetRadius+3)});
+document.querySelector('#sound').addEventListener('click',()=>{
+  const button=document.querySelector('#sound');
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!audioContext)audioContext=new AC();
+    if(audioContext.state==='suspended')audioContext.resume();
+    const now=audioContext.currentTime;
+    [523.25,659.25,783.99].forEach((freq,j)=>{
+      const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+      osc.type='sine';osc.frequency.value=freq;
+      gain.gain.setValueAtTime(.0001,now+j*.16);
+      gain.gain.exponentialRampToValueAtTime(.045,now+j*.16+.04);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+j*.16+.65);
+      osc.connect(gain);gain.connect(audioContext.destination);
+      osc.start(now+j*.16);osc.stop(now+j*.16+.7);
+    });
+    button.textContent='♫ Звук: вкл.';
+  }catch(e){button.textContent='♫ Звук недоступен'}
+});
+
+// Управление галактикой: мышь, касание, масштабирование двумя пальцами.
+let pointers=new Map(),dragging=false,lastX=0,lastY=0,lastPinch=0;
+canvas.addEventListener('pointerdown',e=>{
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===1){dragging=true;lastX=e.clientX;lastY=e.clientY}
+  if(pointers.size===2){
+    const p=[...pointers.values()];
+    lastPinch=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+    dragging=false;
+  }
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!pointers.has(e.pointerId))return;
+  const old=pointers.get(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){
+    const p=[...pointers.values()];
+    const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+    if(lastPinch>0)targetRadius=Math.max(7,Math.min(48,targetRadius-(d-lastPinch)*.055));
+    lastPinch=d;return;
+  }
+  if(dragging){
+    theta-=(e.clientX-lastX)*.006;
+    phi+=(e.clientY-lastY)*.006;
+    lastX=e.clientX;lastY=e.clientY;
+  }
+});
+function endPointer(e){pointers.delete(e.pointerId);if(!pointers.size){dragging=false;lastPinch=0}else if(pointers.size===1){const p=[...pointers.values()][0];lastX=p.x;lastY=p.y;dragging=true}}
+canvas.addEventListener('pointerup',endPointer);
+canvas.addEventListener('pointercancel',endPointer);
+canvas.addEventListener('wheel',e=>{e.preventDefault();targetRadius=Math.max(7,Math.min(48,targetRadius+e.deltaY*.025))},{passive:false});
+canvas.addEventListener('click',e=>{
+  if(dragging || pointers.size>0 || document.querySelector('#final').classList.contains('show'))return;
+  const rect=canvas.getBoundingClientRect();
+  mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
+  mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  ray.setFromCamera(mouse,camera);
+  const hits=ray.intersectObjects(stars,false);
+  if(hits.length)openStar(hits[0].object.userData.i);
+  else{
+    ray.setFromCamera(mouse,camera);
+    if(ray.intersectObject(wishStar).length)document.querySelector('#wishOpen').click();
+  }
+});
+
+function resize(){
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+}
+window.addEventListener('resize',resize);
+updateCount();
+restartHintTimer();
+if(opened.size>=100)setTimeout(startFinal,1400);
+
+const clock=new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+  radius+=(targetRadius-radius)*.08;
+  cam();
+  coreGroup.rotation.y+=.0025;
+  coreRings.forEach((ring,i)=>{ring.rotation.z+=.0015*(i+1)});
+  orbitDots.forEach((dot,i)=>{
+    const a=t*.55+i*Math.PI*2/orbitDots.length;
+    dot.position.set(Math.cos(a)*(1.8+i*.025),Math.sin(a*.7)*.35,Math.sin(a)*(1.8+i*.025));
+  });
+  wishStar.rotation.x+=.009;wishStar.rotation.y+=.013;
+  wishGlow.material.opacity=.65+Math.sin(t*2.2)*.2;
+  group.rotation.y+=finalStarted?0:.0007;
+  stars.forEach((star,i)=>{
+    if(!opened.has(i))star.scale.setScalar(1+Math.sin(t*2.1+i)*.12);
+  });
+  renderer.render(scene,camera);
+}
+animate();
+</script></body></html>
